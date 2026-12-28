@@ -2,6 +2,8 @@
 // Pixel art at a fixed logical scale. No browser fonts or antialiasing on instruments.
 const ink='#100f21',black='#0c0e1c',gold='#e79455',ivory='#ffe9a4',peach='#ffc47d',bronze='#9e533d';
 const glyphs={
+ В:'1e11111e11111e',Д:'07090909091f11',И:'11111315191111',К:'11121418141211',Л:'07090909090911',Р:'1e11111e101010',
+ У:'1111110f01010e',З:'0e11010601110e',Ы:'1111111d15151d',М:'111b1515111111',',':'00000000000604',
  A:'0e11111f111111',B:'1e11111e11111e',C:'0f10101010100f',D:'1e11111111111e',E:'1f10101e10101f',F:'1f10101e101010',G:'0f10101711110f',
  H:'1111111f111111',I:'0e04040404040e',J:'0702020212120c',K:'11121418141211',L:'1010101010101f',M:'111b1515111111',N:'11191915131311',
  O:'0e11111111110e',P:'1e11111e101010',Q:'0e11111115120d',R:'1e11111e141211',S:'0f10100e01011e',T:'1f040404040404',U:'1111111111110e',
@@ -171,7 +173,7 @@ function sideGear(g){
    rect(44*s-5,7,2,54,'#cd8153');rect(44*s-7,22,15,12,gold);rect(44*s-5,24,11,8,ink);screw(44*s,27)
  }
  rect(-25,22,51,26,ink);rect(-24,23,49,24,'#eac48b');
- pixels(g).label(0,28,'ПОЧТА','#7e4137');rect(-17,39,34,1,bronze);
+ pixels(g).label(0,28,tr('bag'),'#7e4137');rect(-17,39,34,1,bronze);
  g.restore()
 }
 function makeDash(charm=0){
@@ -438,7 +440,7 @@ class Windscreen{
 }
 class Helm{
  constructor(canvas){
-  this.canvas=canvas;this.g=canvas.getContext('2d');this.charm=0;this.panel=makeDash();this.wheel=makeWheel();this.particles=[];
+  this.canvas=canvas;this.g=canvas.getContext('2d');this.charm=0;this.lang=ui.index;this.panel=makeDash();this.wheel=makeWheel();this.particles=[];
   this.windshield=new Windscreen()
  }
  resize(w,h){
@@ -483,7 +485,9 @@ class Helm{
   }
   this.particles=spray.filter(p=>p.life>0);
   {
-   if(this.charm!==state.charm){this.charm=state.charm;this.panel=makeDash(this.charm)}
+   if(this.charm!==state.charm||this.lang!==ui.index){
+     this.lang=ui.index;this.charm=state.charm;this.panel=makeDash(this.charm)
+   }
    g.drawImage(this.panel.bow,-1600,0);
    if(cx+449*k<w)starboardLight(g,t,b,state.lamp);
    this.windshield.paint(g,dt,b,env,k);
@@ -512,12 +516,12 @@ class Helm{
   label(-230,138,letters>999?'999':count,ivory);
   rect(-218,138,1,8,'#95513d');
   const km=b.distance/1000;
-  label(-197,138,km.toFixed(km<9.995?2:km<99.95?1:0)+'KM',peach);
+  label(-197,138,km.toFixed(km<9.995?2:km<99.95?1:0).replace('.',ui.decimal)+tr('km').toUpperCase(),peach);
   if(b.pilot||b.cruise){
     bevel(-139,83,49,13,ink,'#262234',bronze);
-    label(-114,86,b.pilot?'AUTO':'CRUISE','#7bf3c1')
+    label(-114,86,tr(b.pilot?'auto':'cruise'),'#7bf3c1')
   }
-  label(209,112,['MELLOW JAZZ','LO-FI  98.6','NIGHT AIR','RADIO OFF'][channel],channel===3?'#807874':'#80ecc9');
+  label(209,112,['MELLOW JAZZ','LO-FI  98.6','NIGHT AIR',tr('off')][channel],channel===3?'#807874':'#80ecc9');
   for(let i=0;i<45;i++){
     rect(165+i*2,122,1,i%5?2:4,'#3a796d')
   }

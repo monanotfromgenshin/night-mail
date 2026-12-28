@@ -281,7 +281,7 @@ void main(){
 class Renderer{
  constructor(canvas){
   const gl=this.gl=canvas.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:false});
-  if(!gl)throw Error('Для плавания нужен WebGL 2. Включите аппаратное ускорение в браузере.');
+  if(!gl)throw Error(tr('webgl'));
   function compile(v,f){
     let p=gl.createProgram();
     function attach(type,source){

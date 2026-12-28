@@ -1,19 +1,37 @@
 "use strict";
 // The lettering, enamel book icon and brass envelope are drawn at their
 // native pixel resolution. The book's text remains selectable by assistive tech.
-function titleArt(){
+function titleArt(english){
  const logo=el('logo'),g=logo.getContext('2d');
- const letters='НОЧНАЯ ПОЧТА';
+ g.clearRect(0,0,logo.width,logo.height);
+ const letters=english?'NIGHT MAIL':'НОЧНАЯ ПОЧТА';
+ // Optical spacing keeps the winged envelope at the same pivot in both titles.
+ const advance={N:24,I:16,G:24,H:22,T:22,M:28,A:22,L:22};
  const mask=layer(logo.width,logo.height),ctx=mask.getContext('2d');
  const {rect,line,disk}=pixels(g);
- let x=2;
+ let x=english?16:2;
  for(const l of letters){
    const bar=(a,y,w,h)=>ctx.fillRect(x+a,8+y,w,h);
    const serif=(a,b)=>{bar(a-1,0,6,2);bar(b-1,18,6,2)};
    const stem=a=>{bar(a,0,4,20);serif(a,a)};
    const arc=(a,y)=>{bar(a+2,y,9,3);bar(a,y+1,13,2);bar(a-1,y+2,15,2)};
    switch(l){
-    case 'Н':stem(1);stem(12);bar(5,8,7,3);break;
+    case 'N':
+     stem(1);stem(14);
+     for(let j=0;j<=10;j++)bar(3+j,1+Math.round(j*1.4),4,5);
+     break;
+    case 'I':bar(3,0,5,20);bar(0,0,11,2);bar(0,18,11,2);break;
+    case 'G':
+     arc(2,0);bar(0,4,4,12);bar(3,3,2,2);bar(3,15,2,2);
+     bar(13,2,4,4);bar(15,0,2,3);
+     bar(10,9,9,3);bar(13,11,4,7);
+     bar(1,16,15,2);bar(2,17,14,2);bar(4,17,10,3);break;
+    case 'M':
+     stem(1);stem(18);
+     for(let j=0;j<=6;j++){bar(3+j,2*j,4,5);bar(16-j,2*j,4,5)}
+     break;
+    case 'L':stem(1);bar(2,17,15,3);bar(14,13,3,5);break;
+    case 'H':case 'Н':stem(1);stem(12);bar(5,8,7,3);break;
     case 'О':
      arc(2,0);bar(0,4,4,12);bar(13,4,4,12);
      bar(1,16,15,2);bar(2,17,13,2);bar(4,17,9,3);
@@ -21,7 +39,7 @@ function titleArt(){
     case 'Ч':
      stem(12);bar(1,0,4,9);bar(0,0,6,2);
      bar(2,9,4,2);bar(4,10,9,2);bar(5,9,7,1);break;
-    case 'А':
+    case 'A':case 'А':
      bar(6,0,5,3);
      for(let j=0;j<6;j++){bar(5-j,2+3*j,4,3);bar(8+j,2+3*j,4,3)}
      bar(4,12,9,3);bar(0,18,6,2);bar(11,18,6,2);break;
@@ -30,11 +48,11 @@ function titleArt(){
      for(let j=0;j<7;j++)bar(7-j,11+j,5,2);
      bar(0,18,7,2);break;
     case 'П':stem(1);stem(12);bar(1,0,15,3);break;
-    case 'Т':
+    case 'T':case 'Т':
      bar(0,0,17,3);bar(0,2,3,4);bar(14,2,3,4);bar(6,0,5,20);bar(4,18,9,2);break;
     default:x+=44;continue
    }
-   x+=20
+   x+=advance[l]??20
  }
  let data=ctx.getImageData(0,0,logo.width,logo.height).data;
  const on=(x,y)=>data[(y*logo.width+x)*4+3]>0;
@@ -76,6 +94,7 @@ function titleArt(){
   line(x-1,y,x+1,y,'#ffe8b7');line(x,y-2,x,y+2,'#fff6da')
  }
  const icon=el('bookIcon').getContext('2d'),p=pixels(icon);
+ icon.clearRect(0,0,icon.canvas.width,icon.canvas.height);
  p.bevel(2,4,26,19,ink,'#29414b','#877952');p.rect(4,5,22,15,'#af7344');
  for(const s of [-1,1]){
    icon.save();icon.translate(15,0);icon.scale(s,1);
@@ -88,49 +107,12 @@ function titleArt(){
  }
  p.rect(20,2,3,11,'#cc4539');p.rect(21,12,1,1,'#f8ce90')
 }
-const stationNames=['Mellow Jazz','Лоу-фай','Night Air','Радио выключено'];
 const frequencies=['87.5 FM','98.6 FM','104.2 FM',''];
-const choices={
- weather:['Погода','Сменяется','Ясно','Дождь','Туман','Сияние'],
- period:['Время суток','По часам','Ночь','Рассвет'],
- quality:['Детализация','Средняя','Высокая','Низкая'],
- bulb:['Подсветка','Янтарь','Мята','Сирень'],
- charm:['На панели','Кружка','Кораблик','Кактус']
-};
-const controlsHelp=[
- ['Ход и торможение','W','S'],['Поворот','A','D'],['Занос в повороте','Shift'],
- ['Обзор и борта','Мышь','Z','X'],['Письмо и фонарь','Пробел','L'],['Подать гудок','H'],
- ['Мотор и круиз','E','C'],['Автопилот','Q'],['Сменить волну','R'],['Звук и полный экран','M','F'],['Скрыть подсказки','V'],['Журнал','Esc','P']
-];
-const touchHelp=[
- ['Ход вперёд','Зажать ↑'],['Тормоз и задний ход','Зажать ↓'],
- ['Повернуть','←  →'],['Занос','Дважды и держать ← или →'],
- ['Осмотреться','Вести по воде'],['Вернуть взгляд','Отпустить палец'],
- ['Отправить письмо','Коснуться подсказки'],['Подать гудок','Центр руля'],
- ['Сменить волну','Приёмник'],['Разбудить кота','Коснуться кота'],
- ['Открыть журнал','Книга сверху'],['Автопилот','В журнале']
-];
-const portNotes=[
- 'Когда по мосту идёт последняя электричка, в окнах дрожит свет.',
- 'На плёсе пахнет хвоей. В окнах лесной почты свет горит до самого утра.',
- 'За полосатыми створками река сужается. Держись середины канала.',
- 'Луч маяка то и дело задевает воду. За каждым островом открывается новый огонь.',
- 'Медные листья летят за кормой и долго кружатся в следе катера.',
- 'У самого берега ивы касаются воды. Над кувшинками мигают светлячки.',
- 'Под красными воротами плывут лепестки. В ветках вишен мерцают бумажные фонари.',
- 'Между снежными склонами гул водопадов слышно раньше, чем видно сами каскады.',
- 'В порту идёт ночная смена. Над водой медленно качаются крюки подъёмных кранов.',
- 'Часы на башне сверяют с судовыми. У кофейни ещё горит розовая вывеска.',
- 'За полосатыми шатрами медленно крутится колесо. Дождись первого залпа над рекой.',
- 'Здесь гасят фонари пораньше. Над куполом обсерватории проходит полоса сияния.',
- 'Камыш шуршит под ветром. На песчаных холмах мельницы машут парусами.',
- 'Дневной свет попадает сюда через разрывы в своде. По ночам воду освещают кристаллы.'
-];
 function iconSVG(id,cls=''){
  return '<svg class="'+cls+'" aria-hidden="true"><use href="#i-'+id+'"/></svg>'
 }
 function distanceLabel(n){
- return (n/1000).toFixed(2).replace('.',',')+' км'
+ return (n/1000).toFixed(2).replace('.',ui.decimal)+' '+tr('km')
 }
 function paperGrain(){
  // Subtle non-repeating fibre grain, generated entirely offline.
@@ -150,7 +132,7 @@ class Journal{
    this.menu=[...el('mainMenu').children];this.tabs=[...el('tabs').children];
  }
  bind(){
-   titleArt();paperGrain();
+   paperGrain();
    this.menu.forEach((b,i)=>{
     b.onpointerenter=()=>this.highlight(i);
     b.onfocus=()=>this.highlight(i)
@@ -163,7 +145,7 @@ class Journal{
    el('mute').onclick=el('bookMute').onclick=mute;
    el('full').onclick=el('bookFull').onclick=fullscreenMode;
    el('pilot').onclick=()=>{pause(false);action('KeyQ')};
-   el('home').onclick=()=>{moveTo(boat.z);notice('Катер на фарватере')};
+   el('home').onclick=()=>{moveTo(boat.z);notice(tr('recentered'))};
    el('depart').onclick=()=>{
      moveTo(berth(this.selected,this.lap));showPlace(this.selected)
    };
@@ -172,11 +154,19 @@ class Journal{
    el('prevStation').onclick=()=>setStation(mod(state.radio-1,4));
    el('nextStation').onclick=()=>setStation(mod(state.radio+1,4));
    for(const tab of this.tabs)tab.onclick=()=>this.show(tab.dataset.page);
-   for(const [id,values] of Object.entries(choices)){
+   for(const [id,values] of Object.entries(ui.choices)){
      let row=document.createElement('div');row.className='setting';
-     row.innerHTML='<span>'+values[0]+'</span><div class="stepper"><button aria-label="'+values[0]+', назад">'+iconSVG('chevron','flip')+'</button><button class="choice" id="'+id+'"></button><button aria-label="'+values[0]+', дальше">'+iconSVG('chevron')+'</button></div>';
+     row.innerHTML='<span></span><div class="stepper"><button>'+iconSVG('chevron','flip')+'</button><button class="choice" id="'+id+'"></button><button>'+iconSVG('chevron')+'</button></div>';
      el('visualOptions').append(row);
      const cycle=dir=>{
+       if(id==='language'){
+         state.language=state.language==='en'?'ru':'en';
+         setLanguage(state.language);save();this.translate();
+         this.updateLedger();this.show(this.page);
+         el('toast').classList.remove('show');
+         el('place').querySelector('span').textContent=ui.names[zone(boat.z)];
+         draw(0);return
+       }
        state[id]=mod(state[id]+dir,values.length-1);
        this.choiceText(id);save();
        if(id==='quality')resize();
@@ -190,11 +180,10 @@ class Journal{
      row.onkeydown=e=>{
        if(e.code==='ArrowRight'||e.code==='ArrowLeft'){e.preventDefault();cycle(e.code==='ArrowRight'?1:-1)}
      };
-     this.choiceText(id)
    }
-   for(const [id,title] of [['sway','Качка'],['volume','Общая громкость'],['music','Музыка'],['effects','Звуки рейса']]){
+   for(const id of ['sway','volume','music','effects']){
     let row=document.createElement('div');row.className='setting';
-    row.innerHTML='<label for="'+id+'">'+title+'</label><div class="slider"><input type="range" min="0" max="100" step="1" id="'+id+'"><output for="'+id+'"></output></div>';
+    row.innerHTML='<label for="'+id+'" data-text="'+id+'">'+tr(id)+'</label><div class="slider"><input type="range" min="0" max="100" step="1" id="'+id+'"><output for="'+id+'"></output></div>';
     el(id==='sway'?'visualOptions':'mixers').append(row);
     const input=el(id),sync=()=>{
       input.value=Math.round(state[id]*100);
@@ -211,36 +200,45 @@ class Journal{
     }
    }
    const mobile=matchMedia('(pointer:coarse)');
-   const bindings=()=>{
-    document.querySelector('[data-page="keys"]').textContent=mobile.matches?'Жесты':'Клавиши';
+   this.bindings=()=>{
+    document.querySelector('[data-page="keys"]').textContent=tr(mobile.matches?'gestures':'keys');
     el('bindings').replaceChildren();
-    for(const [name,...keys] of mobile.matches?touchHelp:controlsHelp){
+    for(const [name,...keys] of mobile.matches?ui.touchHelp:ui.controlsHelp){
       let item=document.createElement('div');item.className='command';
       item.innerHTML='<span>'+name+'</span><div>'+keys.map(k=>'<kbd>'+k+'</kbd>').join('')+'</div>';
       el('bindings').append(item)
     }
    };
-   bindings();mobile.addEventListener('change',bindings);
-   this.radioText();this.speaker()
+   mobile.addEventListener('change',this.bindings);
+   this.translate()
+ }
+ translate(){
+   titleArt(state.language==='en');
+   this.bindings();this.radioText();this.speaker();
+   for(const id of Object.keys(ui.choices))this.choiceText(id)
  }
  highlight(i){
    this.main=mod(i,this.menu.length);
    this.menu.forEach((el,k)=>el.classList.toggle('selected',k===this.main))
  }
  choiceText(id){
-   const label=choices[id][state[id]+1];
-   el(id).textContent=label;el(id).setAttribute('aria-label',choices[id][0]+', '+label)
+   const choices=ui.choices[id],button=el(id),name=choices[0];
+   const label=choices[1+(id==='language'?ui.index:state[id])];
+   button.parentElement.previousElementSibling.textContent=name;
+   button.previousElementSibling.setAttribute('aria-label',name+', '+tr('back'));
+   button.nextElementSibling.setAttribute('aria-label',name+', '+tr('next'));
+   button.textContent=label;button.setAttribute('aria-label',name+', '+label)
  }
  radioText(){
    const i=state.radio;
-   el('station').value=stationNames[i];el('frequency').textContent=frequencies[i];
+   el('station').value=ui.stationNames[i];el('frequency').textContent=frequencies[i];
    el('scale').querySelector('i').style.left=[13,52,80,7][i]+'%';
    el('scale').querySelector('i').hidden=i===3
  }
  speaker(){
    for(let b of [el('mute'),el('bookMute')]){
      b.innerHTML=iconSVG(state.quiet?'silent':'sound');
-     b.setAttribute('aria-label',state.quiet?'Включить звук':'Выключить звук')
+     b.setAttribute('aria-label',tr(state.quiet?'unmute':'mute'))
    }
  }
  open(page){
@@ -250,17 +248,20 @@ class Journal{
    this.list=floor(this.order.indexOf(this.selected)/7);
    this.focus=document.activeElement;
    el('deck').inert=true;el('backdrop').hidden=false;
-   el('resume').querySelector('span').textContent=started?'Продолжить':'Назад';
-   el('pilot').querySelector('span').textContent=boat.pilot?'Взять руль':'Автопилот';
+   this.updateLedger();
+   el('backdrop').scrollTop=0;this.show(page);
+   el('book').focus({preventScroll:true})
+ }
+ updateLedger(){
+   el('resume').querySelector('span').textContent=tr(started?'resume':'back');
+   el('pilot').querySelector('span').textContent=tr(boat.pilot?'takeWheel':'autopilot');
    el('boardTime').textContent=clock.hour;
    el('boardKm').textContent=distanceLabel(boat.distance);
    el('boardMail').textContent=mail.size;
    const next=zone(boat.z+REGION);
-   el('nextStop').querySelector('span').textContent=names[next];
-   el('nextStop').querySelector('b').textContent=Math.ceil(REGION-progress(boat.z))+' м';
-   el('nextStop').setAttribute('aria-label','Дальше '+names[next]);
-   el('backdrop').scrollTop=0;this.show(page);
-   el('book').focus({preventScroll:true})
+   el('nextStop').querySelector('span').textContent=ui.names[next];
+   el('nextStop').querySelector('b').textContent=Math.ceil(REGION-progress(boat.z))+' '+tr('m');
+   el('nextStop').setAttribute('aria-label',tr('next')+' '+ui.names[next]);
  }
  close(){
    this.cards.clear();
@@ -277,7 +278,7 @@ class Journal{
      if(visible)tab.setAttribute('aria-current','page');
      el(tab.dataset.page).hidden=!visible
    }
-   el('bookType').textContent=atlas?'Речной атлас':'Судовой журнал';
+   el('bookType').textContent=tr(atlas?'atlas':'shipLog');
    el('helmActions').hidden=atlas||!started;
    el('leftTail').hidden=!el('helmActions').hidden;
    el('ledger').hidden=atlas;el('portNote').hidden=!atlas;
@@ -292,7 +293,7 @@ class Journal{
    this.order.slice(this.list*7,(this.list+1)*7).forEach((id,j)=>{
       const b=document.createElement('button');
       b.className='port';b.dataset.port=id;
-      b.innerHTML='<b>'+String(this.list*7+j+1).padStart(2,'0')+'</b><i></i><span>'+names[id]+'</span>'+iconSVG('anchor');
+      b.innerHTML='<b>'+String(this.list*7+j+1).padStart(2,'0')+'</b><i></i><span>'+ui.names[id]+'</span>'+iconSVG('anchor');
       b.onclick=()=>{this.selected=id;this.postcard()};
       el('ports').append(b)
    })
@@ -305,11 +306,11 @@ class Journal{
  }
  postcard(){
    const atlas=this.page==='atlas',k=atlas?this.selected:zone(boat.z);
-   el('logbook').textContent=names[k];
+   el('logbook').textContent=ui.names[k];
    if(atlas){
      const n=this.order.indexOf(k);
-     el('portNote').querySelector('span').textContent='Причал № '+String(n+1).padStart(2,'0');
-     el('portNote').querySelector('p').textContent=portNotes[k];
+     el('portNote').querySelector('span').textContent=tr('dock')+' '+String(n+1).padStart(2,'0');
+     el('portNote').querySelector('p').textContent=ui.portNotes[k];
      for(const b of el('ports').children){
        const on=Number(b.dataset.port)===k;
        if(on)b.setAttribute('aria-current','location');else b.removeAttribute('aria-current');
@@ -318,7 +319,7 @@ class Journal{
    }
    if(!ready)return;
    const card=el('portView'),ctx=card.getContext('2d');
-   card.setAttribute('aria-label',names[k]+', вид с реки');
+   card.setAttribute('aria-label',ui.names[k]+', '+tr('viewFromRiver'));
    const key=atlas?k:'logbook';
    if(this.cards.has(key)){
      ctx.drawImage(this.cards.get(key),0,0);

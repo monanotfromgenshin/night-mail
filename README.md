@@ -1,6 +1,12 @@
-# Ночная почта
+# Night Mail · Ночная почта
 
-**[Играть в браузере →](https://monanotfromgenshin.github.io/night-mail/)**
+**[Play in your browser · Играть в браузере →](https://monanotfromgenshin.github.io/night-mail/)**
+
+Deliver letters along a moonlit river with a sleeping cat on the dashboard. Use **WASD** to steer and **Space** to deliver mail. Press **Q** for autopilot and **R** to change the radio station.
+
+The game starts in English. You can switch languages in **Settings → Language** or during a voyage with **Esc → Boat → Language**.
+
+Для русского интерфейса открой **Settings → Language** и нажми **English**. Язык можно поменять и во время рейса. Браузер запомнит выбор.
 
 Ночная прогулка на почтовом катере от первого лица. Проведи катер под железнодорожным мостом, доставь письма к освещённым причалам или включи автопилот и слушай радио. Плыть можно сколько захочется.
 
@@ -48,6 +54,7 @@
 | `render.js` | Небо, вода, отражения и освещение |
 | `helm.js` | Штурвал, стекло, дворник, приборы и кот |
 | `interface.js`, `night.css` | Заставка, судовой журнал, радио и атлас |
+| `i18n.js` | Английский и русский интерфейс, названия районов и тексты открыток |
 | `game.js` | Управление, погода, доставка и игровой цикл |
 | `sound.js`, `audio/` | Радио, двигатель и звуки воды |
 

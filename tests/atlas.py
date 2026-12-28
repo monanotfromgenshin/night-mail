@@ -16,7 +16,7 @@ for repeat in range(2):
    journal.postcard();
    let g=album.getContext('2d');
    g.drawImage(el('portView'),(i%3)*426,Math.floor(i/3)*290,426,220);
-   g.fillStyle='#ffdc93';g.font='23px Golos';g.fillText(names[i],(i%3)*426+25,Math.floor(i/3)*290+255);
+   g.fillStyle='#ffdc93';g.font='23px Golos';g.fillText(ui.names[i],(i%3)*426+25,Math.floor(i/3)*290+255);
    return [performance.now()-start,renderer.gl.getError(),boat.z,boat.distance,renderer.cache.size]
   })()""")
   assert stats[1:4]==[0,0,0]

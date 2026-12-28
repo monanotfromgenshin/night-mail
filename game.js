@@ -1,11 +1,10 @@
 "use strict";
 const el=id=>document.getElementById(id);
 const waterCanvas=el('water'),glass=el('glass'),g=glass.getContext('2d');
-const view=new Helm(el('helm')),sound=new Soundscape(),boat=new Launch();
 const journal=new Journal(),wildlife=new Wildlife();
 const cam={boarding:1,look:0,tilt:0,goalX:0,goalY:0,focal:.91,zoom:1.24};
 const clock={t:0,day:0,rain:0,fog:0,flash:0,polar:0,awake:0,hour:'23:40'};
-const state={radio:0,sway:.76,weather:0,period:0,bulb:0,charm:0,quality:0,volume:.68,music:.78,effects:.88,quiet:false,lamp:true};
+const state={language:'en',radio:0,sway:.76,weather:0,period:0,bulb:0,charm:0,quality:0,volume:.68,music:.78,effects:.88,quiet:false,lamp:true};
 let renderer,started=false,paused=false,ready=false,drag,toss,nearby,timeout,tipTime=0;
 let elapsed=0,traffic=[],last=0,bankTime=0,oldZone=0,scale=1,lastHorn=-10;
 const pressed=new Set(),mail=new Set(),splashes=[];
@@ -14,10 +13,13 @@ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 try{
  let pref=JSON.parse(localStorage.getItem('nightmail.v1')||'{}');
  for(let k of Object.keys(state))if(typeof pref[k]===typeof state[k]){
-   const limit=choices[k]?choices[k].length-2:k==='radio'?3:1;
+   if(k==='language'){state.language=pref.language==='ru'?'ru':'en';continue}
+   const limit=ui.choices[k]?ui.choices[k].length-2:k==='radio'?3:1;
    state[k]=typeof pref[k]==='boolean'?pref[k]:limit===1?clamp(pref[k]):clamp(floor(pref[k]),0,limit)
  }
 }catch{}
+setLanguage(state.language);
+const view=new Helm(el('helm')),sound=new Soundscape(),boat=new Launch();
 function save(){
  try{localStorage.setItem('nightmail.v1',JSON.stringify(state))}catch{}
 }
@@ -26,7 +28,7 @@ function notice(msg,delay=2400){
  clearTimeout(timeout);timeout=setTimeout(()=>el('toast').classList.remove('show'),delay)
 }
 function showPlace(k){
- el('place').querySelector('span').textContent=names[k];
+ el('place').querySelector('span').textContent=ui.names[k];
  el('place').classList.add('show');
  clearTimeout(placeTimeout);placeTimeout=setTimeout(()=>el('place').classList.remove('show'),3100)
 }
@@ -73,7 +75,7 @@ function setStation(n){
  state.radio=n;
  if(!sound.on&&!document.hidden)sound.start();
  sound.cycle(n);journal.radioText();save();
- if(started&&!paused)notice(stationNames[n]+(frequencies[n]?'   ·   '+frequencies[n]:''),2100)
+ if(started&&!paused)notice(ui.stationNames[n]+(frequencies[n]?'   ·   '+frequencies[n]:''),2100)
 }
 function mute(){
  sound.quiet=state.quiet=!state.quiet;
@@ -82,7 +84,7 @@ function mute(){
 }
 async function fullscreenMode(){
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
- catch{notice('Для полного экрана нажмите F11')}
+ catch{notice(tr('fullHint'))}
 }
 function horn(){
  if(clock.t-lastHorn<1.1)return;
@@ -103,13 +105,13 @@ function action(code){
   case 'KeyS':case 'ArrowDown':boat.engine=true;boat.cruise=false;break;
   case 'KeyQ':
     boat.engine=true;boat.cruise=false;boat.pilot=!boat.pilot;
-    notice(boat.pilot?'Автопилот  •  WASD вернёт руль':'Ручное управление');break;
+    notice(boat.pilot?tr('pilotOn'):tr('pilotOff'));break;
   case 'KeyE':
     boat.pilot=false;
     boat.cruise=false;boat.engine=!boat.engine;sound.noise(.18,270,.12);
-    notice(boat.engine?'Мотор запущен':'Мотор заглушён');break;
+    notice(boat.engine?tr('engineOn'):tr('engineOff'));break;
   case 'KeyC':boat.pilot=false;
-    boat.engine=true;boat.cruise=!boat.cruise;notice(boat.cruise?'Круиз включён':'Круиз выключен');break;
+    boat.engine=true;boat.cruise=!boat.cruise;notice(boat.cruise?tr('cruiseOn'):tr('cruiseOff'));break;
   case 'KeyH':horn();break;
   case 'KeyV':document.body.classList.toggle('cinematic');break;
   case 'KeyR':setStation((state.radio+1)%4);break;
@@ -251,7 +253,7 @@ function updateDelivery(dt){
  a.u+=dt/a.duration;
  if(a.u>=1){
    mail.add(a.d.id);el('count').textContent=mail.size;clock.awake=3;
-   notice('Письмо доставлено  ✦',1700);sound.delivered();toss=null;return
+   notice(tr('success'),1700);sound.delivered();toss=null;return
  }
  let k=a.u,x=mix(a.x,a.d.x,k),z=mix(a.z,a.d.z,k);
  let y=k<.38?mix(1.65,.14,k/.38)+1.08*sin(k*PI/.38):k<.7?.14+.92*sin((k-.38)*PI/.32):mix(.14,1.95,(k-.7)/.3)+.97*sin((k-.7)*PI/.3);
@@ -259,7 +261,7 @@ function updateDelivery(dt){
  if(k>=[.38,.7,2][a.n]){sound.splash();splashes.push({x,z,life:.46});a.n++}
 }
 function sendMail(){
- if(!nearby){if(!toss)notice('Ищи конверт у причала');return}
+ if(!nearby){if(!toss)notice(tr('findDock'));return}
  let d=nearby;
  const distance=hypot(d.x-boat.x,d.z-boat.z);
  toss={x:boat.x+1.5*sin(cam.yaw),z:boat.z+1.5*cos(cam.yaw),d,u:0,n:0,duration:clamp(distance/32,.66,1.49)};
@@ -308,7 +310,7 @@ function frame(now){
      boat.bump=0;
      if(tipTime>0&&(tipTime-=dt)<=0)el('tips').classList.remove('show');
      if(oldZone!==zone(boat.z)){oldZone=zone(boat.z);showPlace(oldZone)}
-     let km=(boat.distance/1000).toFixed(2).replace('.',',')+' км'+(boat.pilot?'  •  АВТО':boat.cruise?'  •  КРУИЗ':'');
+     let km=distanceLabel(boat.distance)+(boat.pilot?'  •  '+tr('auto'):boat.cruise?'  •  '+tr('cruise'):'');
      if(el('route').textContent!==km)el('route').textContent=km;
      updateDelivery(dt);
      if(wildlife.step(dt,boat,clock,traffic))sound.noise(.26,2550,.078)
@@ -323,4 +325,4 @@ function frame(now){
 function boot(){
  renderer=new Renderer(waterCanvas);bind();resize();tickWeather(0,true);ready=true;last=performance.now();frame(last)
 }
-try{boot()}catch(e){el('error').hidden=false;el('error').textContent='Ночная почта\n\n'+e.message;console.error(e)}
+try{boot()}catch(e){el('error').hidden=false;el('error').textContent=tr('title')+'\n\n'+e.message;console.error(e)}

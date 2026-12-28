@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#11142d">
-<meta name="description" content="Плыви по ночной реке, слушай радио и доставляй письма. Пиксельная прогулка на катере от первого лица прямо в браузере.">
-<meta property="og:title" content="Ночная почта">
-<meta property="og:description" content="Тёплый свет маяков, джаз по радио и бесконечная река. Начни свой рейс в браузере.">
+<meta name="description" content="Take the night shift on a mail boat. Deliver letters, tune the radio and explore an endless river in this first-person pixel art game.">
+<meta property="og:title" content="Night Mail">
+<meta property="og:description" content="A moonlit river, a sleeping cat and a stack of letters. Play Night Mail in your browser.">
 <meta property="og:image" content="https://monanotfromgenshin.github.io/night-mail/docs/fair.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<title>Ночная почта</title>
+<title>Night Mail</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffcb79' d='M1 6h30v20H1z'/%3E%3Cpath stroke='%23713046' stroke-width='3' fill='none' d='M1 6l15 12L31 6'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="night.css">
 </head>
@@ -34,43 +34,43 @@
 </defs>
 </svg>
 <main id="deck">
- <canvas id="water" aria-label="Вид с катера"></canvas>
+ <canvas id="water" aria-label="View from the boat" data-label="view"></canvas>
  <canvas id="helm"></canvas>
  <canvas id="glass"></canvas>
  <div id="cover">
-  <h1><canvas id="logo" width="267" height="43" aria-label="Ночная почта">Ночная почта</canvas></h1>
-  <nav id="mainMenu" aria-label="Главное меню">
-   <button id="launch" class="selected">Начать рейс</button>
-   <button id="pickPort">Выбрать причал</button>
-   <button id="options">Настройки</button>
+  <h1><canvas id="logo" width="267" height="43" aria-label="Night Mail" data-label="title" data-text="title">Night Mail</canvas></h1>
+  <nav id="mainMenu" aria-label="Main menu" data-label="menu">
+   <button id="launch" class="selected" data-text="launch">Start voyage</button>
+   <button id="pickPort" data-text="pickPort">Choose a dock</button>
+   <button id="options" data-text="settings">Settings</button>
   </nav>
  </div>
  <div id="tools">
-  <button id="mute" class="speaker" aria-label="Выключить звук" title="Звук · M"><svg><use href="#i-sound"/></svg></button>
-  <button id="full" aria-label="На весь экран" title="На весь экран · F"><svg><use href="#i-full"/></svg></button>
-  <button id="pause" aria-label="Судовой журнал и настройки" title="Журнал · Esc"><canvas id="bookIcon" width="30" height="25"></canvas></button>
+  <button id="mute" class="speaker" aria-label="Mute" data-label="mute" title="Sound · M" data-tip="muteTip"><svg><use href="#i-sound"/></svg></button>
+  <button id="full" aria-label="Full screen" data-label="fullscreen" title="Full screen · F" data-tip="fullTip"><svg><use href="#i-full"/></svg></button>
+  <button id="pause" aria-label="Logbook and settings" data-label="pause" title="Logbook · Esc" data-tip="pauseTip"><canvas id="bookIcon" width="30" height="25"></canvas></button>
  </div>
- <div id="stats" class="screen-reader"><span id="count">0</span> писем, <span id="route"></span></div>
+ <div id="stats" class="screen-reader"><span data-text="letters">Letters delivered</span> <span id="count">0</span>, <span id="route"></span></div>
  <div id="toast" role="status"></div>
  <div id="place" role="status"><span></span></div>
- <button id="post"><kbd>Пробел</kbd><span>Отправить письмо</span></button>
+ <button id="post"><kbd data-text="space">Space</kbd><span data-text="send">Deliver letter</span></button>
  <div id="tips">
-  <span><kbd>W</kbd><kbd>S</kbd> Ход</span>
-  <span><kbd>A</kbd><kbd>D</kbd> Руль</span>
-  <span><kbd>Shift</kbd> Занос</span>
-  <span><kbd>R</kbd> Радио</span>
-  <span><kbd>Esc</kbd> Журнал</span>
+  <span><kbd>W</kbd><kbd>S</kbd> <span data-text="speed">Speed</span></span>
+  <span><kbd>A</kbd><kbd>D</kbd> <span data-text="steer">Steer</span></span>
+  <span><kbd>Shift</kbd> <span data-text="drift">Drift</span></span>
+  <span><kbd>R</kbd> <span data-text="radio">Radio</span></span>
+  <span><kbd>Esc</kbd> <span data-text="logbook">Logbook</span></span>
  </div>
  <div id="touch">
-  <div><button data-key="KeyA" aria-label="Налево"><svg class="flip"><use href="#i-chevron"/></svg></button><button data-key="KeyD" aria-label="Направо"><svg><use href="#i-chevron"/></svg></button></div>
-  <div><button data-key="KeyS" aria-label="Тормоз и задний ход"><svg class="down"><use href="#i-chevron"/></svg></button><button data-key="KeyW" aria-label="Газ"><svg class="up"><use href="#i-chevron"/></svg></button></div>
+  <div><button data-key="KeyA" aria-label="Turn left" data-label="left"><svg class="flip"><use href="#i-chevron"/></svg></button><button data-key="KeyD" aria-label="Turn right" data-label="right"><svg><use href="#i-chevron"/></svg></button></div>
+  <div><button data-key="KeyS" aria-label="Brake and reverse" data-label="brake"><svg class="down"><use href="#i-chevron"/></svg></button><button data-key="KeyW" aria-label="Throttle" data-label="throttle"><svg class="up"><use href="#i-chevron"/></svg></button></div>
  </div>
 </main>
 <div id="backdrop" hidden>
- <section id="book" role="dialog" aria-modal="true" aria-label="Судовой журнал" tabindex="-1">
+ <section id="book" role="dialog" aria-modal="true" aria-label="Ship’s log" data-label="shipLog" tabindex="-1">
   <div class="binding"></div>
   <article class="leaf left">
-   <header class="ledgerHead"><svg><use href="#i-anchor"/></svg> <span id="bookType">Судовой журнал</span> <b>№ 07</b></header>
+   <header class="ledgerHead"><svg><use href="#i-anchor"/></svg> <span id="bookType" data-text="shipLog">Ship’s log</span> <b>№ 07</b></header>
    <h2 id="logbook"></h2>
    <figure id="postcard">
     <canvas id="portView" width="640" height="330" role="img"></canvas>
@@ -86,71 +86,71 @@
       <path d="M108 67h49m-46 5h43m-38 5h33"/>
       <use href="#i-anchor" x="117" y="31" width="32" height="32"/>
      </g>
-     <text><textPath href="#arc" startOffset="50%">НОЧНАЯ ПОЧТА</textPath></text>
-     <text><textPath href="#arc2" startOffset="50%">РЕЧНАЯ ЛИНИЯ</textPath></text>
+     <text><textPath href="#arc" startOffset="50%" data-text="stamp">NIGHT MAIL</textPath></text>
+     <text><textPath href="#arc2" startOffset="50%" data-text="riverLine">RIVER POST</textPath></text>
      <circle cx="92" cy="56" r="2.8"/><circle cx="174" cy="56" r="2.8"/>
     </svg>
    </figure>
    <div id="ledger">
     <div class="fields">
-     <div><span>Время</span><strong id="boardTime"></strong></div>
-     <div><span>В пути</span><strong id="boardKm"></strong></div>
-     <div><span>Доставлено</span><strong><svg><use href="#i-letter"/></svg><span id="boardMail"></span></strong></div>
+     <div><span data-text="time">Time</span><strong id="boardTime"></strong></div>
+     <div><span data-text="distance">Distance</span><strong id="boardKm"></strong></div>
+     <div><span data-text="delivered">Delivered</span><strong><svg><use href="#i-letter"/></svg><span id="boardMail"></span></strong></div>
     </div>
     <div id="nextStop"><svg><use href="#i-anchor"/></svg><span></span><i></i><b></b></div>
    </div>
    <div id="portNote" hidden><span></span><p></p></div>
    <div id="helmActions">
-    <button id="pilot"><svg><use href="#i-wheel"/></svg><span>Автопилот</span></button>
-    <button id="home"><svg><use href="#i-center"/></svg>На фарватер</button>
+    <button id="pilot"><svg><use href="#i-wheel"/></svg><span data-text="autopilot">Autopilot</span></button>
+    <button id="home"><svg><use href="#i-center"/></svg><span data-text="recenter">Recenter boat</span></button>
    </div>
    <div id="leftTail" hidden><i></i><svg><use href="#i-letter"/></svg><i></i></div>
   </article>
   <article class="leaf right">
-   <nav id="tabs" aria-label="Разделы журнала">
-    <button data-page="atlas">Причалы</button>
-    <button data-page="view">Катер</button>
-    <button data-page="sound">Радио</button>
-    <button data-page="keys">Клавиши</button>
+   <nav id="tabs" aria-label="Logbook sections" data-label="tabs">
+    <button data-page="atlas" data-text="ports">Docks</button>
+    <button data-page="view" data-text="boat">Boat</button>
+    <button data-page="sound" data-text="radio">Radio</button>
+    <button data-page="keys" data-text="keys">Keys</button>
    </nav>
    <div id="sheets">
     <section id="atlas" class="sheet" hidden>
-     <div class="atlasTitle"><h2>Выбор причала</h2><div class="pagination"><button id="prevList" aria-label="Назад"><svg class="flip"><use href="#i-chevron"/></svg></button><span id="listNumber"></span><button id="nextList" aria-label="Дальше"><svg><use href="#i-chevron"/></svg></button></div></div>
+     <div class="atlasTitle"><h2 data-text="chooseDock">Choose a dock</h2><div class="pagination"><button id="prevList" aria-label="Back" data-label="back"><svg class="flip"><use href="#i-chevron"/></svg></button><span id="listNumber"></span><button id="nextList" aria-label="Next" data-label="next"><svg><use href="#i-chevron"/></svg></button></div></div>
      <div id="ports"></div>
     </section>
     <section id="view" class="sheet" hidden>
-     <h2>Настройки</h2>
+     <h2 data-text="settings">Settings</h2>
      <div id="visualOptions"></div>
     </section>
     <section id="sound" class="sheet" hidden>
-     <h2>Радиоприёмник</h2>
+     <h2 data-text="tuner">Radio tuner</h2>
      <div id="tuner">
       <div class="radioFace">
-       <button id="prevStation" aria-label="Предыдущая станция"><svg class="flip"><use href="#i-chevron"/></svg></button>
+       <button id="prevStation" aria-label="Previous station" data-label="prevStation"><svg class="flip"><use href="#i-chevron"/></svg></button>
        <div><output id="station"></output><span id="frequency"></span></div>
-       <button id="nextStation" aria-label="Следующая станция"><svg><use href="#i-chevron"/></svg></button>
+       <button id="nextStation" aria-label="Next station" data-label="nextStation"><svg><use href="#i-chevron"/></svg></button>
       </div>
       <div id="scale"><div></div><i></i></div>
      </div>
      <div id="mixers"></div>
     </section>
     <section id="keys" class="sheet" hidden>
-     <h2>Управление</h2>
+     <h2 data-text="controls">Controls</h2>
      <div id="bindings"></div>
     </section>
    </div>
    <footer>
-    <button id="bookMute" class="speaker" title="Звук · M" aria-label="Выключить звук"><svg><use href="#i-sound"/></svg></button>
-    <button id="bookFull" title="На весь экран · F" aria-label="На весь экран"><svg><use href="#i-full"/></svg></button>
-    <button id="resume" class="primary"><span>Продолжить</span><svg><use href="#i-arrow"/></svg></button>
-    <button id="depart" class="primary" hidden><span>Отчалить</span><svg><use href="#i-arrow"/></svg></button>
+    <button id="bookMute" class="speaker" title="Sound · M" data-tip="muteTip" aria-label="Mute" data-label="mute"><svg><use href="#i-sound"/></svg></button>
+    <button id="bookFull" title="Full screen · F" data-tip="fullTip" aria-label="Full screen" data-label="fullscreen"><svg><use href="#i-full"/></svg></button>
+    <button id="resume" class="primary"><span data-text="resume">Resume</span><svg><use href="#i-arrow"/></svg></button>
+    <button id="depart" class="primary" hidden><span data-text="depart">Cast off</span><svg><use href="#i-arrow"/></svg></button>
    </footer>
   </article>
-  <button id="close" title="Закрыть · Esc" aria-label="Закрыть журнал"><svg><use href="#i-close"/></svg></button>
+  <button id="close" title="Close · Esc" data-tip="closeTip" aria-label="Close logbook" data-label="close"><svg><use href="#i-close"/></svg></button>
  </section>
 </div>
 <div id="error" hidden></div>
-<script src="navigation.js"></script><script src="render.js"></script><script src="world.js"></script>
+<script src="navigation.js"></script><script src="i18n.js"></script><script src="render.js"></script><script src="world.js"></script>
 <script src="fleet.js"></script><script src="wildlife.js"></script>
 <script src="landmarks.js"></script><script src="sound.js"></script><script src="helm.js"></script>
 <script src="interface.js"></script><script src="game.js"></script>
