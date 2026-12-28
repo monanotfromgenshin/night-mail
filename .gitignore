@@ -1,0 +1,29 @@
+# Локальные исходники звука и данные для продолжения записей
+/originals/
+*.dat
+*.wav
+
+# Самодостаточную копию создаёт build.py
+/Ночная почта.html
+/dist/
+*.zip
+
+# Результаты проверок и временные файлы
+/tests/*.png
+/tests/*.log
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+
+# Настройки компьютера и локальные секреты
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini

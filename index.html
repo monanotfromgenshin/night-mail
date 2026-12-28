@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11142d">
+<meta name="description" content="Плыви по ночной реке, слушай радио и доставляй письма. Пиксельная прогулка на катере от первого лица прямо в браузере.">
+<meta property="og:title" content="Ночная почта">
+<meta property="og:description" content="Тёплый свет маяков, джаз по радио и бесконечная река. Начни свой рейс в браузере.">
+<meta property="og:image" content="https://monanotfromgenshin.github.io/night-mail/docs/fair.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<title>Ночная почта</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffcb79' d='M1 6h30v20H1z'/%3E%3Cpath stroke='%23713046' stroke-width='3' fill='none' d='M1 6l15 12L31 6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="night.css">
+</head>
+<body class="intro">
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 9q3 3 0 6M19 5q6 7 0 14"/></symbol>
+ <symbol id="i-silent" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="m16 9 6 6m-6 0 6-6"/></symbol>
+ <symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></symbol>
+ <symbol id="i-letter" viewBox="0 0 24 24"><path d="M2 5h20v14H2zm0 0 10 8L22 5M2 19l7-8m13 8-7-8"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-7 8 7-8 7"/></symbol>
+ <symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 1v9m0 4v9M1 12h9m4 0h9M4 4l6.5 6.5m3 3L20 20M4 20l6.5-6.5m3-3L20 4"/></symbol>
+ <symbol id="i-center" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0M3 14l1 5 5-2m6 0 5 2 1-5M8 14l4-9 4 9-4-2z"/></symbol>
+ <symbol id="i-anchor" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2.2"/><path d="M12 6v15M7 9h10M2 13q.9 6.8 10 8 9.1-1.2 10-8M2 18v-5l4 2m12 0 4-2v5"/></symbol>
+ <symbol id="i-atlas" viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zm7-3v15M15 6v15"/></symbol>
+ <symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+ <symbol id="i-journey" viewBox="0 0 24 24"><path d="M1 18L4 7l4 10M16 17l4-10 3 11M5 8h14M12 20v-6m0-2v-2m0-4V3"/></symbol>
+ <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+ <symbol id="i-drop" viewBox="0 0 24 24"><path d="M5 14c0-4 5-9 7-12 2 3 7 8 7 12a7 7 0 1 1-14 0zm4 1 2 2"/></symbol>
+</defs>
+</svg>
+<main id="deck">
+ <canvas id="water" aria-label="Вид с катера"></canvas>
+ <canvas id="helm"></canvas>
+ <canvas id="glass"></canvas>
+ <div id="cover">
+  <h1><canvas id="logo" width="267" height="43" aria-label="Ночная почта">Ночная почта</canvas></h1>
+  <nav id="mainMenu" aria-label="Главное меню">
+   <button id="launch" class="selected">Начать рейс</button>
+   <button id="pickPort">Выбрать причал</button>
+   <button id="options">Настройки</button>
+  </nav>
+ </div>
+ <div id="tools">
+  <button id="mute" class="speaker" aria-label="Выключить звук" title="Звук · M"><svg><use href="#i-sound"/></svg></button>
+  <button id="full" aria-label="На весь экран" title="На весь экран · F"><svg><use href="#i-full"/></svg></button>
+  <button id="pause" aria-label="Судовой журнал и настройки" title="Журнал · Esc"><canvas id="bookIcon" width="30" height="25"></canvas></button>
+ </div>
+ <div id="stats" class="screen-reader"><span id="count">0</span> писем, <span id="route"></span></div>
+ <div id="toast" role="status"></div>
+ <div id="place" role="status"><span></span></div>
+ <button id="post"><kbd>Пробел</kbd><span>Отправить письмо</span></button>
+ <div id="tips">
+  <span><kbd>W</kbd><kbd>S</kbd> Ход</span>
+  <span><kbd>A</kbd><kbd>D</kbd> Руль</span>
+  <span><kbd>Shift</kbd> Занос</span>
+  <span><kbd>R</kbd> Радио</span>
+  <span><kbd>Esc</kbd> Журнал</span>
+ </div>
+ <div id="touch">
+  <div><button data-key="KeyA" aria-label="Налево"><svg class="flip"><use href="#i-chevron"/></svg></button><button data-key="KeyD" aria-label="Направо"><svg><use href="#i-chevron"/></svg></button></div>
+  <div><button data-key="KeyS" aria-label="Тормоз и задний ход"><svg class="down"><use href="#i-chevron"/></svg></button><button data-key="KeyW" aria-label="Газ"><svg class="up"><use href="#i-chevron"/></svg></button></div>
+ </div>
+</main>
+<div id="backdrop" hidden>
+ <section id="book" role="dialog" aria-modal="true" aria-label="Судовой журнал" tabindex="-1">
+  <div class="binding"></div>
+  <article class="leaf left">
+   <header class="ledgerHead"><svg><use href="#i-anchor"/></svg> <span id="bookType">Судовой журнал</span> <b>№ 07</b></header>
+   <h2 id="logbook"></h2>
+   <figure id="postcard">
+    <canvas id="portView" width="640" height="330" role="img"></canvas>
+    <div class="tape"></div>
+    <svg class="stamp" viewBox="0 0 188 118" aria-hidden="true">
+     <defs>
+      <path id="arc" d="M95 56a38 38 0 0 1 76 0"/>
+      <path id="arc2" d="M90 55a43 43 0 0 0 86 0"/>
+     </defs>
+     <g fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="133" cy="56" r="51"/><circle cx="133" cy="56" r="47.5" stroke-width="1"/><circle cx="133" cy="56" r="32.5"/>
+      <path d="M2 42c27-20 41 21 73-3M1 53c27-20 41 21 74-3M2 64c27-20 41 21 73-3M4 75c27-20 41 21 73-3"/>
+      <path d="M108 67h49m-46 5h43m-38 5h33"/>
+      <use href="#i-anchor" x="117" y="31" width="32" height="32"/>
+     </g>
+     <text><textPath href="#arc" startOffset="50%">НОЧНАЯ ПОЧТА</textPath></text>
+     <text><textPath href="#arc2" startOffset="50%">РЕЧНАЯ ЛИНИЯ</textPath></text>
+     <circle cx="92" cy="56" r="2.8"/><circle cx="174" cy="56" r="2.8"/>
+    </svg>
+   </figure>
+   <div id="ledger">
+    <div class="fields">
+     <div><span>Время</span><strong id="boardTime"></strong></div>
+     <div><span>В пути</span><strong id="boardKm"></strong></div>
+     <div><span>Доставлено</span><strong><svg><use href="#i-letter"/></svg><span id="boardMail"></span></strong></div>
+    </div>
+    <div id="nextStop"><svg><use href="#i-anchor"/></svg><span></span><i></i><b></b></div>
+   </div>
+   <div id="portNote" hidden><span></span><p></p></div>
+   <div id="helmActions">
+    <button id="pilot"><svg><use href="#i-wheel"/></svg><span>Автопилот</span></button>
+    <button id="home"><svg><use href="#i-center"/></svg>На фарватер</button>
+   </div>
+   <div id="leftTail" hidden><i></i><svg><use href="#i-letter"/></svg><i></i></div>
+  </article>
+  <article class="leaf right">
+   <nav id="tabs" aria-label="Разделы журнала">
+    <button data-page="atlas">Причалы</button>
+    <button data-page="view">Катер</button>
+    <button data-page="sound">Радио</button>
+    <button data-page="keys">Клавиши</button>
+   </nav>
+   <div id="sheets">
+    <section id="atlas" class="sheet" hidden>
+     <div class="atlasTitle"><h2>Выбор причала</h2><div class="pagination"><button id="prevList" aria-label="Назад"><svg class="flip"><use href="#i-chevron"/></svg></button><span id="listNumber"></span><button id="nextList" aria-label="Дальше"><svg><use href="#i-chevron"/></svg></button></div></div>
+     <div id="ports"></div>
+    </section>
+    <section id="view" class="sheet" hidden>
+     <h2>Настройки</h2>
+     <div id="visualOptions"></div>
+    </section>
+    <section id="sound" class="sheet" hidden>
+     <h2>Радиоприёмник</h2>
+     <div id="tuner">
+      <div class="radioFace">
+       <button id="prevStation" aria-label="Предыдущая станция"><svg class="flip"><use href="#i-chevron"/></svg></button>
+       <div><output id="station"></output><span id="frequency"></span></div>
+       <button id="nextStation" aria-label="Следующая станция"><svg><use href="#i-chevron"/></svg></button>
+      </div>
+      <div id="scale"><div></div><i></i></div>
+     </div>
+     <div id="mixers"></div>
+    </section>
+    <section id="keys" class="sheet" hidden>
+     <h2>Управление</h2>
+     <div id="bindings"></div>
+    </section>
+   </div>
+   <footer>
+    <button id="bookMute" class="speaker" title="Звук · M" aria-label="Выключить звук"><svg><use href="#i-sound"/></svg></button>
+    <button id="bookFull" title="На весь экран · F" aria-label="На весь экран"><svg><use href="#i-full"/></svg></button>
+    <button id="resume" class="primary"><span>Продолжить</span><svg><use href="#i-arrow"/></svg></button>
+    <button id="depart" class="primary" hidden><span>Отчалить</span><svg><use href="#i-arrow"/></svg></button>
+   </footer>
+  </article>
+  <button id="close" title="Закрыть · Esc" aria-label="Закрыть журнал"><svg><use href="#i-close"/></svg></button>
+ </section>
+</div>
+<div id="error" hidden></div>
+<script src="navigation.js"></script><script src="render.js"></script><script src="world.js"></script>
+<script src="fleet.js"></script><script src="wildlife.js"></script>
+<script src="landmarks.js"></script><script src="sound.js"></script><script src="helm.js"></script>
+<script src="interface.js"></script><script src="game.js"></script>
+</body></html>
