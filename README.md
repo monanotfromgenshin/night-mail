@@ -1,16 +1,47 @@
-# Night Mail · Ночная почта
+<p align="center">
+  <strong>Night Mail</strong> is a first-person pixel art game you can play in your browser.<br>
+  Deliver letters by boat, tune the radio and try not to wake the cat.
+</p>
 
-**[Play in your browser · Играть в браузере →](https://monanotfromgenshin.github.io/night-mail/)**
+<p align="center">
+  <strong><a href="https://monanotfromgenshin.github.io/night-mail/">Click the screenshot to play</a></strong> &nbsp;·&nbsp;
+  <a href="https://monanotfromgenshin.github.io/night-mail/">Играть в браузере</a>
+</p>
 
-Deliver letters along a moonlit river with a sleeping cat on the dashboard. Use **WASD** to steer and **Space** to deliver mail. Press **Q** for autopilot and **R** to change the radio station.
+[![Play Night Mail — fireworks over the riverside fair, seen from the helm of your mail boat](docs/night-mail.svg)](https://monanotfromgenshin.github.io/night-mail/)
 
-The game starts in English. You can switch languages in **Settings → Language** or during a voyage with **Esc → Boat → Language**.
+## Your first delivery
 
-Для русского интерфейса открой **Settings → Language** и нажми **English**. Язык можно поменять и во время рейса. Браузер запомнит выбор.
+Choose **Start voyage** and follow the lights along the river. When you see an envelope above a pier, press **Space**. Watch your parcel skip across the water and the windows light up on shore.
 
-Ночная прогулка на почтовом катере от первого лица. Проведи катер под железнодорожным мостом, доставь письма к освещённым причалам или включи автопилот и слушай радио. Плыть можно сколько захочется.
+| At the helm | Keys |
+| --- | --- |
+| Drive and steer | **W A S D** |
+| Drift through a bend | Hold **Shift** while turning |
+| Look around | Drag the view or hold **Z** or **X** |
+| Deliver a letter | **Space** |
+| Toggle autopilot · Change radio station | **Q** · **R** |
+| Open the logbook and settings | **Esc** |
 
-![Огни ярмарки, колесо обозрения и фейерверк с места рулевого. На приборной панели спит рыжий кот.](docs/fair.png)
+On a phone, turn the screen sideways and use the touch controls. The game runs in browsers with WebGL 2.
+
+**English / Русский**
+
+The game starts in English. Switch languages in **Settings → Language** or mid-voyage in **Esc → Boat → Language**. Your browser remembers your choice.
+
+Чтобы включить русский, открой **Settings → Language** и нажми **English**. Чтобы вернуть английский, открой **Настройки → Язык** и нажми **Русский**. [Как управлять катером](Как%20играть.md)
+
+## Along the river
+
+Each trip takes you through 14 districts in a different order. Take the wheel under the northern lights or switch on autopilot and watch the shore drift by.
+
+<p align="center">
+  <a href="docs/aurora.png"><img src="docs/aurora.png" alt="Northern lights over the water" width="49%"></a>
+  <a href="docs/starboard.png"><img src="docs/starboard.png" alt="Lantern and mailbag on the starboard side" width="49%"></a>
+</p>
+
+<details>
+<summary><strong>Ночная почта · Путеводитель по реке и управление</strong></summary>
 
 ## Как сыграть
 
@@ -32,13 +63,14 @@ The game starts in English. You can switch languages in **Settings → Language*
 
 Открой **Причалы**, выбери место и нажми **Отчалить**. Доставленные письма и пройденный путь сохранятся до перезагрузки страницы.
 
-![Озеро маяков под северным сиянием](docs/aurora.png)
-
 ## На борту
 
 Зажми кнопку мыши и веди в сторону или удерживай **Z** и **X** по очереди. Справа на кронштейне качается фонарь. Его можно выключить клавишей **L** или щелчком по стеклу. Щёлкни по сумке с картой, чтобы открыть атлас.
 
-![Правый борт с фонарём, швартовым концом и сумкой для писем](docs/starboard.png)
+</details>
+
+<details>
+<summary><strong>Development · Исходники и сборка автономной версии</strong></summary>
 
 ## Разработка
 
@@ -76,3 +108,5 @@ python build.py
 Скрипт создаёт `Ночная почта.html` со встроенными графикой, шрифтами и звуком. Этот файл можно переслать отдельно. Для сборки нужны исходники, `audio/` и `fonts/`. Сетевых запросов при игре нет.
 
 Для заголовков используется [Lora](fonts/Lora-OFL.txt), для подписей и кнопок [Golos Text](fonts/GolosText-OFL.txt). Оба шрифта распространяются по SIL Open Font License 1.1. Условия лицензий включены в автономный файл.
+
+</details>
